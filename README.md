@@ -55,7 +55,6 @@ Görüntülerde THYAO seçili. Kapanış ölçüleri tek hisse seçiliyken anlam
 
 - **Model:** `dim_hisse` (1) → `fiyat_gunluk` (\*), `dim_tarih` (1) → `fiyat_gunluk` (\*), `kalite_eksik_gun_hisse` ayrı özet tablo.
 - **Ölçüler:** [`dax/olculer.dax`](dax/olculer.dax). Toplamlar, günlük getiri, 20 günlük hareketli ortalama, `SAMEPERIODLASTYEAR` ile yıllık değişim ve yedi bayrak sayacı.
-- **Kurulum adımları ve tuzaklar:** [`docs/power_bi_adimlari.md`](docs/power_bi_adimlari.md).
 
 ### Karşılaşılan sorunlar
 
