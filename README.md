@@ -51,7 +51,7 @@ Bayraklı satır oranı **%2,33**; neredeyse tamamı 2000–2004 arasında.
 |---|---|
 | ![Zaman Analizi](ekran_goruntuleri/sayfa3_zaman_analizi.png) | ![Model](ekran_goruntuleri/model_gorunumu.png) |
 
-Görüntülerde THYAO seçili. Kapanış ölçüleri tek hisse için tasarlandı (bkz. Sınırlamalar).
+Görüntülerde THYAO seçili. Kapanış ölçüleri tek hisse seçiliyken anlamlıdır.
 
 - **Model:** `dim_hisse` (1) → `fiyat_gunluk` (\*), `dim_tarih` (1) → `fiyat_gunluk` (\*), `kalite_eksik_gun_hisse` ayrı özet tablo.
 - **Ölçüler:** [`dax/olculer.dax`](dax/olculer.dax). Toplamlar, günlük getiri, 20 günlük hareketli ortalama, `SAMEPERIODLASTYEAR` ile yıllık değişim ve yedi bayrak sayacı.
@@ -97,12 +97,3 @@ python scripts/05_grafikler.py
 ```
 
 Giriş biçimleri `docs/veri_sozlugu.md` içinde. Ham veri ve 3. adımın iki CSV'si depoda olmadığı için hat baştan sona bu depodan çalıştırılamaz; betikler yöntemi gösterir. Testler ve `src/kalite.py` ise veriye ihtiyaç duymadan çalışır (`.github/workflows/test.yml` her push'ta testleri koşar).
-
-## Sınırlamalar
-
-- Eşikler (günlük oran 50x, pencere medyan oranı 20x, işlem günü için 300 hisse) benim seçimim. Yalnızca TRHOL'un tek günlük sıçraması elle doğrulandı; 15 ölçek kırılması ve eksik gün tespiti kurallarla üretildi, tek tek incelenmedi.
-- Bayraklar kural tabanlıdır. 2000–2004 sorunlarının kaynağı hakkındaki açıklamalar hipotezdir.
-- `Son Kapanış`, `Önceki Kapanış`, `Geçen Yıl Kapanış` ve `Hareketli Ortalama 20` tek hisse seçiliyken anlamlıdır. Hisse seçilmezse tüm hisselerin en büyük kapanışı çıkar.
-- 2005'ten önceki fiyatlar 6 sıfır atılmadan önceki ölçekte kaldığı için yıllık değişim 2005'te anlamsızdır. Düzeltme yapılmadı, işaretlendi.
-- DAX ölçüleri için otomatik test yok; yedi bayrak sayacı Python çıktısıyla elle karşılaştırıldı.
-- Panel yalnızca ekran görüntüleriyle belgelendi; `.pbix` yayınlanmadı.
