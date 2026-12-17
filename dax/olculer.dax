@@ -1,0 +1,62 @@
+// Power BI ölçüleri. Tablolar: fiyat_gunluk, dim_hisse, dim_tarih, kalite_eksik_gun_hisse
+// Not: Son Kapanış / Önceki Kapanış / Geçen Yıl Kapanış tek hisse seçiliyken anlamlıdır.
+// Hisse seçilmediğinde MAX(close) tüm hisseler üzerinden hesaplanır ve anlamsız bir sayı verir.
+
+// ---------- Temel ----------
+Toplam Hacim = SUM ( fiyat_gunluk[volume] )
+
+Hisse Sayısı = DISTINCTCOUNT ( fiyat_gunluk[ticker] )
+
+Satır Sayısı = COUNTROWS ( fiyat_gunluk )
+
+// ---------- Fiyat ----------
+Son Kapanış =
+VAR sonTarih = MAX ( fiyat_gunluk[tarih] )
+RETURN CALCULATE ( MAX ( fiyat_gunluk[close] ), fiyat_gunluk[tarih] = sonTarih )
+
+Önceki Kapanış =
+VAR t = MAX ( fiyat_gunluk[tarih] )
+VAR oncekiT =
+    CALCULATE (
+        MAX ( fiyat_gunluk[tarih] ),
+        FILTER ( ALLEXCEPT ( fiyat_gunluk, fiyat_gunluk[ticker] ), fiyat_gunluk[tarih] < t )
+    )
+RETURN CALCULATE ( MAX ( fiyat_gunluk[close] ), fiyat_gunluk[tarih] = oncekiT )
+
+Günlük Getiri % = DIVIDE ( [Son Kapanış], [Önceki Kapanış] ) - 1
+
+// 26 yıllık günlük veride kaynak sınırına takıldı; grafiğe tarih filtresi (ör. 2025 başı) uygulanınca çalıştı.
+Hareketli Ortalama 20 =
+AVERAGEX (
+    TOPN (
+        20,
+        FILTER ( ALLEXCEPT ( fiyat_gunluk, fiyat_gunluk[ticker] ), fiyat_gunluk[tarih] <= MAX ( fiyat_gunluk[tarih] ) ),
+        fiyat_gunluk[tarih], DESC
+    ),
+    fiyat_gunluk[close]
+)
+
+// ---------- Zaman zekası (dim_tarih gerekir) ----------
+// dim_tarih = CALENDAR ( DATE ( 2000, 1, 1 ), DATE ( 2026, 12, 31 ) )   -- hesaplanmış tablo
+// Yıl = YEAR ( dim_tarih[Date] )                                        -- hesaplanmış sütun
+Geçen Yıl Kapanış = CALCULATE ( [Son Kapanış], SAMEPERIODLASTYEAR ( dim_tarih[Date] ) )
+
+// Önceki yıl verisi yoksa boş bırakır (aksi halde BLANK() - 1 = -%100 görünür)
+Yıllık Değişim % =
+VAR gecen = [Geçen Yıl Kapanış]
+RETURN IF ( ISBLANK ( gecen ), BLANK (), DIVIDE ( [Son Kapanış], gecen ) - 1 )
+
+// ---------- Veri kalitesi ----------
+Bayraklı Satır % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( fiyat_gunluk ), fiyat_gunluk[bayrakli] = TRUE () ),
+    COUNTROWS ( fiyat_gunluk )
+)
+
+Negatif Fiyat Satırı = CALCULATE ( COUNTROWS ( fiyat_gunluk ), fiyat_gunluk[negatif_fiyat] = TRUE () )
+High Low Tutarsız Satırı = CALCULATE ( COUNTROWS ( fiyat_gunluk ), fiyat_gunluk[high_low_tutarsiz] = TRUE () )
+Ölçek Kırılması Satırı = CALCULATE ( COUNTROWS ( fiyat_gunluk ), fiyat_gunluk[olcek_kirilmasi] = TRUE () )
+Ölçek Farklı Satırı = CALCULATE ( COUNTROWS ( fiyat_gunluk ), fiyat_gunluk[olcek_farkli] = TRUE () )
+Aykırı Tik Satırı = CALCULATE ( COUNTROWS ( fiyat_gunluk ), fiyat_gunluk[aykiri_tik] = TRUE () )
+OHLC Tutarsız Satırı = CALCULATE ( COUNTROWS ( fiyat_gunluk ), fiyat_gunluk[ohlc_tutarsiz] = TRUE () )
+Hacim Sıfır Satırı = CALCULATE ( COUNTROWS ( fiyat_gunluk ), fiyat_gunluk[hacim_sifir] = TRUE () )

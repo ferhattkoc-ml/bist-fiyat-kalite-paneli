@@ -1,0 +1,9 @@
+# Veri ve Power BI dosyaları yayınlanmaz (.pbix veriyi içine gömer)
+veri/
+*.pbix
+*.parquet
+*.pkl
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
